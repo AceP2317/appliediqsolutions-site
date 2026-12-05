@@ -1,0 +1,50 @@
+---
+/**
+ * One of the lab's three reading pages (D145, D150), inside the band its page gives it: the lab's menu,
+ * the document, the line pointing at the jobs on the lab's index, and the house build stamp.
+ *
+ * The document is drawn by src/lib/lab/reading-render.js, the renderer the private pages use. It reads
+ * the signed wording in src/data/lab/reading-copy.js, and the figures and records in
+ * src/data/lab/reading-data.json. It arrives whole through set:html, because
+ * `node scripts/lab/pages.mjs --check site` reads the built pages by that renderer's markers, and a
+ * scoped style here would stamp its own attribute onto the title the check reads.
+ *
+ * This file adds no word of its own. The page names in the lab's menu and the line pointing at the jobs
+ * are signed in src/data/offer.js.
+ */
+import LabNav from './LabNav.astro';
+import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
+import { PAGES, UNITS, WORDS } from '../../data/lab/reading-copy.js';
+import data from '../../data/lab/reading-data.json';
+import { labIndex } from '../../data/offer.js';
+import { taskSet } from '../../data/lab/tasks.js';
+import { docHtml, readingPath, fill, DOC_CSS, TERMS_SCRIPT } from '../../lib/lab/reading-render.js';
+import { RESULTS_PATH } from '../../lib/lab/results-render.js';
+
+interface Props {
+  pk: keyof typeof PAGES;
+}
+const { pk } = Astro.props;
+if (Astro.url.pathname !== readingPath(pk)) throw new Error(`the reading page "${pk}" is built at ${Astro.url.pathname}, where the lab's checks look for it at ${readingPath(pk)}`);
+
+const md = await createSatteriMarkdownProcessor({ syntaxHighlight: false });
+const body = await docHtml(PAGES[pk], { units: UNITS, figs: data.figures, recs: data.records, md, words: WORDS });
+
+const LINKED = 'the planning page';
+if (!labIndex.jobsLine.includes(LINKED)) throw new Error(`the jobs line no longer says "${LINKED}", so it has nothing to link`);
+const [jobsBefore, jobsAfter] = labIndex.jobsLine.split(LINKED);
+const RESULTS_LINKED = 'published results';
+const resultsLine = fill(labIndex.resultsLine, { tasks: taskSet().length });
+if (!resultsLine.includes(RESULTS_LINKED)) throw new Error(`the results line no longer says "${RESULTS_LINKED}", so it has nothing to link`);
+const [resultsBefore, resultsAfter] = resultsLine.split(RESULTS_LINKED);
+---
+<Fragment set:html={`<style>${DOC_CSS}</style>`} />
+<LabNav current={pk} />
+<div class="doc lab-doc" id="doc" set:html={body} />
+{pk === 'lab' && (
+  <div class="mt-10 max-w-3xl space-y-3 border-t border-line pt-6 text-ink-muted">
+    <p>{resultsBefore}<a class="text-cyan-deep underline decoration-1 underline-offset-4" href={RESULTS_PATH}>{RESULTS_LINKED}</a>{resultsAfter}</p>
+    <p>{jobsBefore}<a class="text-cyan-deep underline decoration-1 underline-offset-4" href="/supply-chain/">{LINKED}</a>{jobsAfter}</p>
+  </div>
+)}
+<script is:inline set:html={TERMS_SCRIPT}></script>

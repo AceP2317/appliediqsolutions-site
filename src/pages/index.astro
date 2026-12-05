@@ -1,0 +1,93 @@
+---
+/**
+ * THE HOME PAGE, IN HIS PICK OF 2026-11-30: "RESULTS UP FRONT" (D150, the plan's S10).
+ *
+ * A narrow strip of his career with the claim as its headline, then the lab's question with a preview of the results
+ * table, then the lab's three jobs at their prices, then the Main Street door. Every neighbor pair differs in ground:
+ *
+ *   Career strip   canvas · feature · tight
+ *   The lab        deep · content
+ *   Three jobs     surface · content
+ *   Main Street    deep · popout · tight · the 3px rule
+ *
+ * EVERY WORD IS HIS SIGNED WORDING, from `home` in src/data/offer.js; the column names are the results page's own.
+ * The jobs' fold label awaits his tick with the panel's other two labels. The signed home description is 206
+ * characters and a result cuts off past 200, so the page carries the signed site description until he picks.
+ *
+ * NO COUNT IS TYPED (D22). The trades line and its count come from src/lib/trades.js, the shelf count from demos.ts,
+ * the scores from the published records. `node scripts/print-home-order.mjs` prints what the built page paints.
+ */
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import Section from '../components/Section.astro';
+import Door from '../components/sections/Door.astro';
+import LabJobs from '../components/lab/LabJobs.astro';
+import TermsHost from '../components/lab/TermsHost.astro';
+import ResultsPreview from '../components/lab/ResultsPreview.astro';
+import { home, site } from '../data/offer.js';
+import { homeSchema, shelfCount } from '../data/demos';
+import { TERMS } from '../data/lab/reading-copy.js';
+import { inline, fill, termIndex } from '../lib/lab/reading-render.js';
+import { tradesLine, tradeCountWord } from '../lib/trades.js';
+import { ArrowUpRight } from '@lucide/astro';
+
+const origin = new URL(Astro.site!).origin;
+const figs = { tradeCount: tradeCountWord({ capital: true }), shelfCount };
+const idx = termIndex(TERMS);
+const line = (s: string) => inline(s, figs, idx, TERMS);
+
+/* The headline is visionLead's first sentence with its accent marked; the rest of visionLead opens the paragraph. */
+const cut = home.visionLead.indexOf('. ') + 1;
+const headline = home.visionLead.slice(0, cut);
+const rest = home.visionLead.slice(cut).trim();
+const at = headline.indexOf(home.visionAccent);
+if (at < 0 || headline.indexOf(home.visionAccent, at + 1) > -1) {
+  throw new Error('the home headline must hold visionAccent exactly once');
+}
+---
+<MarketingLayout title={home.title} description={site.description} schema={homeSchema(origin)}>
+  <Section width="feature" density="tight" class="border-b border-line">
+      <p class="mono-label">{home.label}</p>
+      <h1 class="statement mt-3 max-w-3xl">{home.claim}</h1>
+      <p class="mt-5 max-w-3xl font-display text-lg leading-snug text-ink sm:text-xl">{tradesLine()}</p>
+      <p class="mt-4 max-w-2xl leading-relaxed text-ink-muted" set:html={line(home.operatorLine)} />
+  </Section>
+
+  <Section id="lab" tone="deep" width="content">
+      <TermsHost>
+        <p class="mono-label">{home.lab.eyebrow}</p>
+        <h2 class="mt-3 max-w-3xl font-display text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl">
+          {headline.slice(0, at)}<span class="text-accent">{home.visionAccent}</span>{headline.slice(at + home.visionAccent.length)}
+        </h2>
+        <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-muted" set:html={`${line(rest)} ${line(home.lab.body)}`} />
+      </TermsHost>
+      <div class="mt-8">
+        <ResultsPreview />
+      </div>
+      <div class="mt-7 flex flex-wrap items-center gap-4">
+        <a class="btn btn-primary" href={home.lab.cta.href}>{home.lab.cta.label} <ArrowUpRight class="size-4" /></a>
+        <a class="link-sweep text-sm" href={home.lab.second.href}>{home.lab.second.label}</a>
+      </div>
+  </Section>
+
+  <Section id="jobs" tone="surface" width="content">
+      <p class="mono-label">{home.jobsBand.eyebrow}</p>
+      <h2 class="mt-3 max-w-2xl font-display text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl">
+        {home.jobsBand.title}
+      </h2>
+      <div class="mt-9">
+        <LabJobs fold />
+      </div>
+  </Section>
+
+  <Door
+    id="door-local"
+    tone="deep"
+    width="popout"
+    density="tight"
+    eyebrow={home.local.eyebrow}
+    title={home.local.title}
+    body={home.local.body}
+    cta={{ label: 'Go to Main Street', href: '/main-street/' }}
+    facts={home.local.facts.map((f) => fill(f, figs))}
+  />
+</MarketingLayout>
