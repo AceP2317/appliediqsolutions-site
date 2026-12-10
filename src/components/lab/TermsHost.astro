@@ -1,0 +1,19 @@
+---
+/**
+ * Holds signed wording that marks a term, so the marked word shows its meaning on hover, tap or focus, as it does on
+ * the lab's pages. It wraps the content inside a band, never the bands themselves: the marketing layout styles each
+ * band as a direct child of <main>. A page may hold several; the script runs once however many there are.
+ */
+import { TERM_CSS, TERMS_SCRIPT } from '../../lib/lab/reading-render.js';
+
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+---
+<Fragment set:html={`<style>${TERM_CSS}</style>`} />
+<div class:list={['terms-host', cls]}>
+  <slot />
+  <div class="tip" role="tooltip" hidden></div>
+</div>
+<script is:inline set:html={TERMS_SCRIPT}></script>
