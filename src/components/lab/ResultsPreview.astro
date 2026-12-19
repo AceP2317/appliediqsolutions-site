@@ -1,0 +1,41 @@
+---
+/**
+ * A preview of /lab/results/'s table: each published model's full marks and last run, under the signed column names,
+ * and each row opening to its six kinds of question. The replies themselves stay on the results page.
+ */
+import { publishedView } from './published-view';
+import { results } from '../../data/offer.js';
+import { FAMILIES } from '../../data/lab/tasks.js';
+import { pct, dayText } from '../../lib/lab/results-render.js';
+import { ChevronDown } from '@lucide/astro';
+
+const cols = 'grid grid-cols-[1.3fr_1fr_1fr] items-center gap-3 px-4 sm:px-5';
+---
+<div class="panel overflow-hidden">
+  <div class:list={[cols, 'border-b border-line py-3']}>
+    <span class="mono-label">{results.table.model}</span>
+    <span class="mono-label">{results.table.full}</span>
+    <span class="mono-label">{results.table.last}</span>
+  </div>
+  {publishedView.rows.map((r) => (
+    <details class="group border-b border-line last:border-b-0" data-model={r.model}>
+      <summary class:list={[cols, 'cursor-pointer list-none py-4 [&::-webkit-details-marker]:hidden']}>
+        <span class="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+          <ChevronDown class="size-4 shrink-0 text-accent transition-transform group-open:rotate-180" aria-hidden="true" />
+          {r.name}
+          {r.paid && <span class="paid font-sans text-sm font-semibold text-ink-muted">{results.paidTag}</span>}
+        </span>
+        <span class="text-ink">{r.full} of {r.answered}</span>
+        <time datetime={r.day} class="text-sm text-ink-muted">{dayText(r.day)}</time>
+      </summary>
+      <ul class="grid gap-x-8 gap-y-1.5 px-4 pb-4 sm:grid-cols-2 sm:px-5">
+        {Object.keys(FAMILIES).map((k) => (
+          <li class="flex justify-between gap-4 text-sm">
+            <span class="text-ink-muted">{FAMILIES[k].name}</span>
+            <span class="text-ink">{pct(r.byFamily[k])}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ))}
+</div>

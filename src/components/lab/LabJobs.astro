@@ -1,0 +1,65 @@
+---
+/**
+ * The lab's three jobs, one panel each: who it is for, the price and what it delivers in one box, what happens, how
+ * long it takes, what the client provides, and the button into the contact form. Every word is his signed wording in
+ * src/data/offer.js except the labels in jobLabels, which await his tick. `fold` puts how long and what the client
+ * provides behind one opener, as the home page's picked arrangement does; the delivery line never folds, because
+ * it is the price's qualifier and must be painted beside it.
+ */
+import TermsHost from './TermsHost.astro';
+import { labJobs, jobFigs } from './lab-jobs';
+import { jobLabels } from '../../data/offer.js';
+import { TERMS } from '../../data/lab/reading-copy.js';
+import { inline, termIndex } from '../../lib/lab/reading-render.js';
+import { ArrowUpRight } from '@lucide/astro';
+
+interface Props {
+  fold?: boolean;
+}
+const { fold = false } = Astro.props;
+
+const idx = termIndex(TERMS);
+const line = (s: string) => inline(s, jobFigs, idx, TERMS);
+---
+<TermsHost class="grid gap-4 lg:grid-cols-3">
+  {labJobs.map((j) => (
+    <article class="panel flex flex-col gap-4 p-6">
+      <h3 class="font-display text-xl font-semibold text-ink">{j.name}</h3>
+      <p class="text-sm leading-relaxed text-ink-muted" set:html={line(j.who)} />
+      <div class="rounded-lg border border-line bg-canvas p-4">
+        <p class="font-display text-2xl font-semibold text-ink" set:html={line(j.price)} />
+        <p class="mt-2 text-sm leading-relaxed text-ink-muted">{j.delivers}</p>
+      </div>
+      <p class="text-sm leading-relaxed text-ink" set:html={line(j.what)} />
+      {fold ? (
+        <details class="group">
+          <summary class="cursor-pointer list-none text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+            <span class="link-sweep">{jobLabels.more}</span>
+          </summary>
+          <dl class="mt-3 space-y-3 text-sm leading-relaxed">
+            <div>
+              <dt class="mono-label">{jobLabels.takes}</dt>
+              <dd class="mt-1 text-ink-muted">{j.takes}</dd>
+            </div>
+            <div>
+              <dt class="mono-label">{jobLabels.provides}</dt>
+              <dd class="mt-1 text-ink-muted">{j.provides}</dd>
+            </div>
+          </dl>
+        </details>
+      ) : (
+        <dl class="space-y-3 text-sm leading-relaxed">
+          <div>
+            <dt class="mono-label">{jobLabels.takes}</dt>
+            <dd class="mt-1 text-ink-muted">{j.takes}</dd>
+          </div>
+          <div>
+            <dt class="mono-label">{jobLabels.provides}</dt>
+            <dd class="mt-1 text-ink-muted">{j.provides}</dd>
+          </div>
+        </dl>
+      )}
+      <a class="btn btn-primary mt-auto self-start" href={j.href}>{j.button} <ArrowUpRight class="size-4" /></a>
+    </article>
+  ))}
+</TermsHost>

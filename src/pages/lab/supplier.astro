@@ -1,0 +1,16 @@
+---
+/** /lab/supplier/, a sample supplier's-side reading: one of the lab's three reading pages, drawn by components/lab/LabReading.astro. */
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Section from '../../components/Section.astro';
+import LabReading from '../../components/lab/LabReading.astro';
+import { PAGES } from '../../data/lab/reading-copy.js';
+import data from '../../data/lab/reading-data.json';
+import { fill } from '../../lib/lab/reading-render.js';
+
+const pg = PAGES.supplier;
+---
+<MarketingLayout title={fill(pg.title, data.figures)} description={fill(pg.overview.purpose, data.figures)} image="/og/lab.png">
+  <Section width="content">
+    <LabReading pk="supplier" />
+  </Section>
+</MarketingLayout>
