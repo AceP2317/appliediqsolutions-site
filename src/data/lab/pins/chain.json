@@ -1,0 +1,40 @@
+{
+  "kind": "planning-lab pin",
+  "set": "chain",
+  "pinned": "2026-12-01",
+  "questions": [
+    {
+      "task": "plan-small-public-1",
+      "qhash": "1d2de56ca1eb"
+    },
+    {
+      "task": "plan-medium-public-1",
+      "qhash": "2d775fde3508"
+    },
+    {
+      "task": "plan-large-public-1",
+      "qhash": "5364ff934e4c"
+    },
+    {
+      "task": "plan-xl-public-1",
+      "qhash": "0d89610ebdcb"
+    },
+    {
+      "task": "plan-small-public-2",
+      "qhash": "56e61bfab8f1"
+    },
+    {
+      "task": "plan-medium-public-2",
+      "qhash": "73f95b5ddfa8"
+    },
+    {
+      "task": "plan-large-public-2",
+      "qhash": "0bd52c2fcfa1"
+    },
+    {
+      "task": "plan-xl-public-2",
+      "qhash": "37e59dc3b588"
+    }
+  ],
+  "moves": []
+}
