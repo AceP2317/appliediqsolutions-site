@@ -1,0 +1,78 @@
+---
+import Wordmark from './Wordmark.astro';
+import SocialIcon from './SocialIcon.astro';
+import { socialLinks, businessPhone, businessPhoneDisplay } from '../data/links';
+import AgentStamp from './AgentStamp.astro';
+import { chrome } from '../data/audits.js';
+import { dest } from '../data/site-map.js';
+const year = 2026;
+const FOOTER = ['/audit/', '/audit/ai/', '/audit/sample/', '/lab/', '/supply-chain/', '/work/', '/main-street/', '/tools/', '/check/', '/deadlines/', '/bio/', '/contact/'];
+interface Props {
+  day: string;
+  dayNote?: string;
+}
+const { day, dayNote } = Astro.props;
+---
+<footer class="mt-24 border-t border-line">
+  {/* brain-clear: the bottom-center brain bleeds into the footer on every page. */}
+  <div class="brain-clear mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-col gap-2">
+      <Wordmark />
+      {/* Renders on every page, so it states the offer, in the same sentence a search result carries. */}
+      <p class="max-w-sm text-sm text-ink-faint">{chrome.siteDescription}</p>
+      <div class="flex gap-4">
+        {socialLinks.map((s) => (
+          <a
+            href={s.href}
+            aria-label={s.name}
+            title={`${s.name}: ${s.handle}`}
+            target="_blank"
+            rel="noopener"
+            class="text-ink-faint transition-colors hover:text-ink"
+          >
+            <SocialIcon path={s.iconPath} size={18} />
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="flex flex-col gap-2 sm:items-end">
+      <nav class="flex flex-wrap gap-x-4 gap-y-2 text-sm text-ink-muted sm:justify-end" aria-label="Footer">
+        {/* The audits first, then the lab and the work, then Main Street and its free pages, then the person. Each
+            name is the menu's own, so a page has one name on every surface. */}
+        {FOOTER.map((href) => <a href={href} class="transition-colors hover:text-ink">{dest(href).label}</a>)}
+      </nav>
+      {/* THE LEGAL PAIR, added 2026-08-27. Kept OUT of the nav row above and put
+          beside the copyright instead, which is where a reader looks for them and
+          where they do not compete with the pages that sell anything.
+
+          The privacy link is not decorative. California's online privacy law
+          requires a commercial site collecting personal details from its
+          residents to post a policy conspicuously, and it reaches operators
+          outside California with no size threshold — the contact form puts this
+          site squarely inside it. Several platforms (business SMS registration,
+          some ad networks) also refuse an applicant whose site has no REACHABLE
+          policy, so a page that exists but is linked from nowhere would not
+          count. */}
+      <p class="mono-label">
+        <a href="/privacy/" class="transition-colors hover:text-ink">Privacy</a>
+        <span class="mx-2 text-ink-faint/50">·</span>
+        <a href="/terms/" class="transition-colors hover:text-ink">Terms</a>
+      </p>
+      {/* NAME, PLACE AND NUMBER, ADDED 2026-09-08. The number was on /card/ and
+          nowhere else, and the two things a local search actually matches on —
+          where the business is and how to ring it — appeared on one page each.
+          A footer is where both belong, because it is the one block on every
+          page. No street address: there is no premises, and the only address
+          available is a home one, which is the operator's call to publish. */}
+      <p class="mono-label">
+        New Bern, NC
+        <span class="mx-2 text-ink-faint/50">·</span>
+        <a href={`tel:${businessPhone}`} class="transition-colors hover:text-ink">{businessPhoneDisplay}</a>
+      </p>
+      <p class="mono-label">© {year} AppliedIQ Solutions</p>
+      {/* THE HOUSE STAMP SINCE 2026-12-01, in place of the serial plate, which built its own stamp from git.
+          The stamp text comes from the house kit file, and the day is this page's own. */}
+      <AgentStamp day={day} note={dayNote} />
+    </div>
+  </div>
+</footer>

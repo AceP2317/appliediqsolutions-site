@@ -1,0 +1,164 @@
+---
+/**
+ * /tools/ — the finished tools for a local business, as working demos. Nothing here is for sale since D155
+ * (2026-12-25), so the page carries no price; an audit is what it points at.
+ *
+ * EVERY TOOL KEEPS ITS /work/<slug>/ ADDRESS: src/scripts/track.js counts a demo opening by that path.
+ * THE COUNT IS DERIVED, never typed (D22): shelfSlugs comes from every group in the local band.
+ */
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import Section from '../components/Section.astro';
+import DemoCard from '../components/DemoCard.astro';
+import { demos, workGroups, shelfSlugs, shelfCount } from '../data/demos';
+import { toolsPage } from '../data/audits.js';
+
+/* THE SHELF, not merely the local band. Review Autopilot sits in a local group
+   marked offShelf: it is a tool built for a local business and belongs on
+   /work/, but it is not part of this set. Its drafting is sample-only, so it fails
+   two of the blanket claims this page makes about everything on it — that
+   each runs on your own numbers, and that nothing is modeled. Filtering on
+   band alone put it on the page and inside shelfCount. */
+const localGroups = workGroups.filter((g) => g.band === 'local' && !g.offShelf);
+const bySlug = new Map(demos.map((d) => [d.slug, d]));
+
+const schema = [{
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: toolsPage.schemaName,
+  itemListElement: shelfSlugs.map((slug, i) => {
+    const d = bySlug.get(slug)!;
+    return {
+      '@type': 'ListItem',
+      position: i + 1,
+      item: { '@type': 'SoftwareApplication', name: d.name, description: d.seoDescription, url: new URL(`/work/${slug}/`, Astro.site).href },
+    };
+  }),
+}];
+---
+<MarketingLayout
+  title="Finished tools you can drive right now"
+  description={toolsPage.description}
+  image="/og/tools.png"
+  schema={schema}
+>
+  {/* ── Hero — the claim, at today's width ─────────────────────────────────
+      D113 CARRIED OFF THE HOME PAGE, 2026-09-13. This page ran ten bands at
+      max-w-6xl, one ground, one rhythm — and seven of those ten were the same
+      tile grid emitted from one map, so D113's complaint was stated here twice:
+      once between the bands and again inside them.
+
+      It now runs content on canvas, then the whole shelf in one feature-width
+      surface band, then content back on canvas, then popout on the deep ground.
+      Ground, column and rhythm do all of the separating and the palette does
+      none of it, which is the argument src/components/kit/industrial.js makes
+      under WHY THREE AND NOT SEVEN: a hue is the lightest signal on a page. */}
+  <Section width="content" class="border-b border-line">
+    <Fragment slot="backdrop">
+      <div class="bg-grid bg-grid-fade pointer-events-none absolute inset-0 -z-10 opacity-60"></div>
+    </Fragment>
+      <p class="mono-label">{toolsPage.label}</p>
+      <h1 class="statement mt-3 max-w-3xl">
+        The tool is already built. It just needs your numbers in it.
+      </h1>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-ink-muted">
+        Every one of these runs on the rules that belong to your business rather than to your
+        whole trade — your split, your pars, your rates, your intervals. That is exactly why no
+        platform has taken any of these jobs, and why they are still done on a legal pad.
+      </p>
+      <p class="mt-4 max-w-2xl leading-relaxed text-ink-muted">
+        Open any of them right now. They run on made-up numbers from a made-up town until you
+        put your own in, and nothing you type is sent anywhere, stored by anyone, or seen by me.
+      </p>
+      <p class="mt-4 max-w-2xl leading-relaxed text-ink-muted">
+        {toolsPage.notForSale}
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/audit/" class="btn btn-primary">{toolsPage.close.cta} →</a>
+        <a href="/check/" class="btn btn-secondary">See what the paperwork is costing you</a>
+      </div>
+  </Section>
+
+  {/* ── The shelf itself — ONE BAND, at the wide column ─────────────────────
+      SEVEN SECTIONS CAME OFF THIS MAP AND NOW ONE DOES. Every one of them was
+      max-w-6xl on canvas with the same grid inside it, and seven consecutive
+      tile grids cannot be told apart the way D113 asks: a grid's spare signals
+      are ground and rhythm, and the third — width — is spoken for, because the
+      identical DemoCard rendered at two widths is the defect
+      src/pages/work/index.astro names in its own comment and matched its grid
+      to this page to avoid. Alternating a ground across seven of them swaps
+      "seven the same" for "seven alternating", which reads as generated for the
+      same reason.
+
+      So they stack inside one band, exactly as /work/ already stacks these same
+      groups, and the hairline that used to sit between the sections now sits
+      under each group label. Nothing is merged and nothing moved: the order is
+      the order demos.ts emits, and each group keeps its own label and grid.
+
+      feature is the width /work/ gives this exact grid. Leaving this page at
+      content kept the same card narrower here than there — the two-widths
+      defect wearing the other shoe, and unmeasured by anything. */}
+  <Section tone="surface" width="feature">
+    <div class="flex flex-col gap-14">
+      {localGroups.map((group) => (
+        <div>
+          <p class="mono-label border-b border-line pb-2">{group.label}</p>
+          <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {group.slugs.map((slug) => <DemoCard demo={bySlug.get(slug)!} />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  {/* ── What they all share — canvas again, and back to the reading column ──
+      Two signals against the shelf above it and no rule between them: the
+      ground drops back to canvas and the column narrows from feature to
+      content. No border, no new color. */}
+  <Section width="content">
+      <h2 class="font-display text-2xl font-semibold tracking-[-0.03em] text-ink">
+        What all {shelfCount} of them have in common
+      </h2>
+      <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="panel p-5">
+          <p class="mono-label">The rule is yours</p>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+            None of them suggests a rate, a target, a par or an interval. Those are the decisions
+            you are actually paid to make, and a tool that guessed at one would be inventing the
+            only part that matters.
+          </p>
+        </div>
+        <div class="panel p-5">
+          <p class="mono-label">The working is printed</p>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+            Every figure shows the arithmetic beside it. Nothing is modeled, forecast, smoothed or
+            compared against an industry average I cannot show you.
+          </p>
+        </div>
+        <div class="panel p-5">
+          <p class="mono-label">It says when it cannot answer</p>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+            A count that cannot be true, a pot with nobody in it, a line with no rate on it — each
+            one stops the sheet with a plain sentence rather than quietly producing a
+            plausible-looking number.
+          </p>
+        </div>
+        <div class="panel p-5">
+          <p class="mono-label">Nothing leaves the page</p>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+            No account, no login, no upload. Even a spreadsheet you drop in is read by the page
+            itself. That is not a policy I could change later — it is how they are built.
+          </p>
+        </div>
+      </div>
+  </Section>
+
+  {/* ── The way on: the deep ground and the narrowest column on the page. ── */}
+  <Section tone="deep" width="popout">
+    <h2 class="font-display text-2xl font-semibold tracking-[-0.03em] text-ink">{toolsPage.close.title}</h2>
+    <p class="mt-4 max-w-2xl leading-relaxed text-ink-muted">{toolsPage.close.body}</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/audit/" class="btn btn-primary">{toolsPage.close.cta} →</a>
+      <a href="/work/" class="btn btn-secondary">{toolsPage.close.second}</a>
+    </div>
+  </Section>
+</MarketingLayout>

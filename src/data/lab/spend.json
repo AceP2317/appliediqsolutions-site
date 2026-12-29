@@ -1,0 +1,15 @@
+{
+  "kind": "planning-lab paid spend",
+  "lanes": {
+    "paid-base": {
+      "spent": 0.35410142000000006,
+      "runs": 2,
+      "calls": 252
+    },
+    "paid-hard": {
+      "spent": 0.9338151849999998,
+      "runs": 8,
+      "calls": 160
+    }
+  }
+}

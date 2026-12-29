@@ -1,0 +1,47 @@
+---
+/** The two business audits compared line by line, what the report holds, and how one runs (D155, his layout pick of
+ *  2026-12-25). Words from src/data/audits.js, prices from src/lib/pricing.js. */
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Section from '../../components/Section.astro';
+import Head from '../../components/audit/Head.astro';
+import SampleSheet from '../../components/audit/SampleSheet.astro';
+import Rungs from '../../components/audit/Rungs.astro';
+import How from '../../components/audit/How.astro';
+import { business, businessPage, smallAudit, visitAudit, fullAudit } from '../../data/audits.js';
+import { auditSchema } from '../../data/audit-schema.js';
+
+const { holds, not } = businessPage;
+const schema = auditSchema(new URL(Astro.site!).origin, {
+  path: '/audit/', name: businessPage.title, type: 'Business process audit', description: businessPage.description,
+  offers: [smallAudit, visitAudit, fullAudit],
+});
+---
+<MarketingLayout title={businessPage.title} description={businessPage.description} image="/og/audit.png" schema={schema}>
+  <Section density="tight" width="popout">
+    <p class="mono-label">{business.eyebrow}</p>
+    <h1 class="statement mt-3">{business.title}</h1>
+    <p class="mt-5 max-w-xl text-lg leading-relaxed text-ink-muted">{business.lede}</p>
+  </Section>
+
+  <Section id="audits" tone="surface" width="feature"><Rungs look="table" /></Section>
+
+  <Section id="report" width="feature" density="tall">
+    <div class="grid gap-x-14 gap-y-12 lg:grid-cols-[1fr_1.05fr]">
+      <div>
+        <Head eyebrow={holds.eyebrow} title={holds.title} />
+        <ul class="mt-6 divide-y divide-line border-y border-line">
+          {holds.items.map((t) => <li class="py-3.5 leading-relaxed text-ink">{t}</li>)}
+        </ul>
+        <p class="mt-5 text-sm leading-relaxed text-ink-muted">{holds.small}</p>
+      </div>
+      <SampleSheet full />
+    </div>
+  </Section>
+
+  <Section id="how" tone="deep">
+    <div class="grid gap-x-16 gap-y-10 lg:grid-cols-[1.3fr_1fr]">
+      <div><How look="list" /></div>
+      <div><Head eyebrow={not.eyebrow} title={not.title} body={not.body} /></div>
+    </div>
+  </Section>
+</MarketingLayout>

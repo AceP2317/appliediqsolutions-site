@@ -1,0 +1,123 @@
+---
+/**
+ * /supply-chain/, the full AI audits' door (D150, renamed by D155). It keeps its address and sells the lab's three
+ * jobs, each at a fixed price, then points at the proof, shows the built tools as working demos with no price, and
+ * sends a planning team that wants its own work audited to the business audits.
+ *
+ * THE LAB'S WORDS ARE SIGNED in src/data/offer.js, and the rest are in src/data/audits.js. The prices come from
+ * their objects through src/components/lab/lab-jobs.ts.
+ *
+ * THE EMPLOYER IS NEVER NAMED AND NEITHER IS ANY PLANT (D1, D8). verify-industrial.mjs reads this page's rendered
+ * text for stray plant codes with P10 planted as its control, so no string here carries a bare four-digit number.
+ *
+ * THE TOOL LIST IS DERIVED (D22), out of workGroups by band, the filter /work/ and /llms.txt use.
+ */
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import Section from '../components/Section.astro';
+import LabJobs from '../components/lab/LabJobs.astro';
+import { labJobs, jobFigs } from '../components/lab/lab-jobs';
+import { planning, showcase } from '../data/offer.js';
+import { planningDoor, showcaseWords } from '../data/audits.js';
+import { TERMS } from '../data/lab/reading-copy.js';
+import { inline, fill, termIndex } from '../lib/lab/reading-render.js';
+import { countWord } from '../lib/count-words.js';
+import { priorTradeCountWord } from '../lib/trades.js';
+import { workGroups, demos } from '../data/demos';
+import { ArrowUpRight } from '@lucide/astro';
+
+const origin = new URL(Astro.site!).origin;
+
+const scaleGroups = workGroups.filter((g) => g.band === 'scale');
+const scaleCount = scaleGroups.reduce((n, g) => n + g.slugs.length, 0);
+const bySlug = new Map(demos.map((d) => [d.slug, d]));
+
+const figs = { ...jobFigs, priorTradeCount: priorTradeCountWord(), toolCount: countWord(scaleCount, { capital: true }) };
+const idx = termIndex(TERMS);
+const line = (s: string) => inline(s, figs, idx, TERMS);
+
+const schema = labJobs.map((j) => ({
+  '@type': 'Service',
+  '@id': `${origin}/supply-chain/#${j.key}`,
+  name: j.name,
+  provider: { '@id': `${origin}/#organization` },
+  description: fill(j.what, figs),
+  offers: { '@type': 'Offer', price: j.usd, priceCurrency: 'USD', description: j.delivers },
+}));
+---
+
+<MarketingLayout title={planningDoor.title} description={planning.description} image="/og/supply-chain.png" schema={schema}>
+  {/* Canvas and the widest measure for the claim; then surface for the jobs, the deep ground for the proof and
+      surface for the demos, so no two neighbors share a ground. */}
+  <Section width="feature" class="border-b border-line">
+    <Fragment slot="backdrop">
+      <div class="bg-grid bg-grid-fade pointer-events-none absolute inset-0 -z-10 opacity-60"></div>
+    </Fragment>
+      <p class="mono-label">{planningDoor.label}</p>
+      <h1 class="statement mt-3 max-w-3xl">{planning.h1}</h1>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-ink-muted" set:html={line(planning.lede)} />
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a class="btn btn-primary" href={planning.primary.href}>
+          {planning.primary.label} <ArrowUpRight class="size-4" />
+        </a>
+        <a class="link-sweep text-sm" href={planning.secondary.href}>{planning.secondary.label}</a>
+      </div>
+  </Section>
+
+  <Section id="jobs" tone="surface" width="content">
+      <p class="mono-label">{planningDoor.jobsEyebrow}</p>
+      <h2 class="mt-3 max-w-2xl font-display text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl">
+        {planning.jobsHead.title}
+      </h2>
+      <div class="mt-9">
+        <LabJobs />
+      </div>
+      <p class="mt-8 max-w-3xl text-sm leading-relaxed text-ink-muted">
+        {planningDoor.business.body} <a class="link-sweep font-medium" href="/audit/">{planningDoor.business.cta} →</a>
+      </p>
+  </Section>
+
+  <Section tone="deep" width="popout">
+      <p class="mono-label">{planning.proofHead.eyebrow}</p>
+      <h2 class="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl">
+        {planning.proofHead.title}
+      </h2>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2">
+        {planning.proofHead.links.map((l) => (
+          <a href={l.href} class="panel lift flex items-center justify-between gap-4 p-5">
+            <span class="font-display text-base font-semibold text-ink">{l.label}</span>
+            <ArrowUpRight class="size-4 shrink-0 text-accent" aria-hidden="true" />
+          </a>
+        ))}
+      </div>
+      <p class="mt-6 leading-relaxed text-ink-muted">{planning.measures}</p>
+  </Section>
+
+  <Section id="tools" tone="surface" width="content">
+      <p class="mono-label">{showcase.eyebrow}</p>
+      <h2 class="mt-3 max-w-2xl font-display text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl" set:html={line(showcase.title)} />
+      <p class="mt-4 max-w-2xl leading-relaxed text-ink-muted">{showcaseWords.body}</p>
+
+      {scaleGroups.map((g) => (
+        <div class="mt-9">
+          <p class="mono-label text-cyan-deep">{g.label}</p>
+          <div class="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {g.slugs.map((slug) => {
+              const d = bySlug.get(slug);
+              return d ? (
+                <a href={`/work/${slug}/`} class="panel lift flex flex-col gap-2 p-5">
+                  <h3 class="font-display text-base font-semibold text-ink">{d.name}</h3>
+                  <p class="text-sm leading-relaxed text-ink-muted">{d.blurb}</p>
+                  <span class="link-sweep mt-1 self-start text-sm">Open it →</span>
+                </a>
+              ) : null;
+            })}
+          </div>
+        </div>
+      ))}
+
+      <div class="mt-9">
+        <a class="btn btn-secondary" href="/audit/">{showcaseWords.cta}</a>
+      </div>
+  </Section>
+
+</MarketingLayout>

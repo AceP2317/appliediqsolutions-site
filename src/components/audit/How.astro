@@ -1,0 +1,30 @@
+---
+/** The four steps a business audit runs in: a row on the home page, a numbered list on /audit/. */
+import { how } from '../../data/audits.js';
+import Head from './Head.astro';
+interface Props { look: 'row' | 'list' }
+const { look } = Astro.props;
+---
+<Head eyebrow={how.eyebrow} title={how.title} />
+{look === 'row' ? (
+  <ol class="mt-8 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+    {how.steps.map((s, i) => (
+      <li class="border-t border-line-2 pt-4">
+        <p class="font-display text-lg font-semibold text-ink">{i + 1}. {s.t}</p>
+        <p class="mt-2 text-sm leading-relaxed text-ink-muted">{s.b}</p>
+      </li>
+    ))}
+  </ol>
+) : (
+  <ol class="mt-7 divide-y divide-line border-y border-line">
+    {how.steps.map((s, i) => (
+      <li class="grid gap-x-6 gap-y-1 py-5 sm:grid-cols-[2rem_1fr]">
+        <span class="font-display text-2xl font-semibold leading-none text-accent-2">{i + 1}</span>
+        <div>
+          <p class="font-display text-lg font-semibold text-ink">{s.t}</p>
+          <p class="mt-1 leading-relaxed text-ink-muted">{s.b}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+)}

@@ -1,0 +1,38 @@
+---
+/** The small AI audit beside its price. `door` adds the heading and the way to the lab's three full AI audits, for a
+    page that is not /audit/ai/ itself. */
+import { aiAudit, aiBand, aiPage } from '../../data/audits.js';
+import BuyButton from './BuyButton.astro';
+interface Props { door?: boolean }
+const { door = false } = Astro.props;
+---
+<div class="grid gap-x-14 gap-y-8 lg:grid-cols-[1.15fr_1fr]">
+  <div>
+    {door && (
+      <Fragment>
+        <p class="mono-label">{aiBand.eyebrow}</p>
+        <h2 class="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl">{aiBand.title}</h2>
+      </Fragment>
+    )}
+    <p class:list={['leading-relaxed text-ink-muted', door && 'mt-5']}>{aiAudit.what}</p>
+    <p class="mt-3 leading-relaxed text-ink-muted">{aiAudit.delivers}</p>
+    {door ? (
+      <p class="mt-7 border-t border-line pt-5 text-sm leading-relaxed text-ink-muted">
+        <strong class="font-semibold text-ink">{aiBand.fullName}.</strong> {aiBand.fullWho} {aiBand.fullTail}{' '}
+        <a class="link-sweep font-medium" href="/audit/ai/#full">{aiBand.fullCta} →</a>
+      </p>
+    ) : (
+      <dl class="mt-7 space-y-4 border-t border-line pt-5 text-sm leading-relaxed">
+        <div><dt class="font-semibold text-ink">{aiPage.labels.takes}</dt><dd class="mt-1 text-ink-muted">{aiAudit.takes}</dd></div>
+        <div><dt class="font-semibold text-ink">{aiPage.labels.provides}</dt><dd class="mt-1 text-ink-muted">{aiAudit.provides}</dd></div>
+      </dl>
+    )}
+  </div>
+  <div class="self-start border-t-2 border-ink pt-5" data-audit={aiAudit.key}>
+    <h3 class="font-display text-2xl font-semibold text-ink">{aiAudit.name}</h3>
+    <p class="mt-1 text-sm leading-relaxed text-ink-muted">{aiAudit.who}</p>
+    <p class="mt-5 font-display text-4xl font-semibold tabular-nums text-ink">{aiAudit.price}</p>
+    <p class="mb-5 mt-2 text-sm leading-relaxed text-ink-muted">{aiAudit.qualifier}</p>
+    <BuyButton offer={aiAudit} />
+  </div>
+</div>

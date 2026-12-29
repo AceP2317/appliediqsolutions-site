@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Month-end excess and obsolete review (portfolio demo)</title>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; color: #1d2430; background: #f7f8fa; margin: 0; }
+  main { max-width: 1020px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  h2 { font-size: 1.1rem; margin: 26px 0 8px; }
+  p { line-height: 1.5; margin: 6px 0; }
+  .note { background: #fff7e0; border: 1px solid #e8c766; padding: 8px 12px; border-radius: 6px; font-size: .9rem; }
+  .card { background: #fff; border: 1px solid #dde1e7; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; overflow-x: auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  label.t { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 190px; font: .82rem ui-monospace, Menlo, Consolas, monospace; padding: 8px; border: 1px solid #c9d0d9; border-radius: 6px; }
+  input, button { font: inherit; padding: 6px 8px; }
+  .settings label { margin-right: 14px; white-space: nowrap; }
+  button { background: #1d4f91; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; margin-right: 6px; }
+  button.ghost { background: #e6ebf2; color: #1d2430; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; background: #fff; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eceff3; vertical-align: top; }
+  th { background: #f0f3f7; font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .c-needed { color: #1e7b3a; font-weight: 600; }
+  .c-excess { color: #a35a00; font-weight: 600; }
+  .c-obsolete { color: #a4262c; font-weight: 600; }
+  .step { display: none; }
+  .step.on { display: block; }
+  .tag { display: inline-block; font-size: .75rem; background: #eef1f5; border-radius: 4px; padding: 1px 6px; margin-left: 6px; color: #4a5568; }
+  pre { white-space: pre-wrap; background: #f4f6f9; border: 1px solid #e1e5eb; border-radius: 6px; padding: 10px 12px; font: .85rem/1.45 ui-monospace, Menlo, Consolas, monospace; }
+  ul.msgs { margin: 6px 0; padding-left: 20px; font-size: .9rem; }
+  .err { color: #a4262c; }
+  .warn { color: #8a5a00; }
+  .sub { font-size: .8rem; color: #4a5568; }
+  code { background: #eef1f5; padding: 1px 4px; border-radius: 3px; }
+</style>
+<style>@media (max-width:640px){table:not([hidden]){display:block;max-width:100%;overflow-x:auto}pre{max-width:100%;overflow-x:auto}select,input,textarea,button,img{max-width:100%;box-sizing:border-box}}</style></head>
+<body><p style="margin:0;padding:6px 12px;font:12px/1.4 system-ui,sans-serif;background:#f3efe6;color:#3b3a36;border-bottom:1px solid #d9d3c4">Built entirely on his own by Consigliere, the AI agent behind AppliedIQ Solutions. <a href="/agent/" target="_top" style="color:inherit">More of his work</a></p>
+<main>
+  <h1>Month-end excess and obsolete review</h1>
+  <p>Before the month-end inventory review, someone has to work out which stock is no longer needed,
+  what it is worth at cost, and which open purchase orders would only add to the pile. This page does
+  that run step by step. It takes stock on hand with unit costs and last issue dates, the planned
+  demand and the open purchase orders. It sorts every part into needed, excess or obsolete, finds the
+  order quantity nobody needs yet, lists the questions the data cannot settle, and drafts the note
+  for the review.</p>
+  <p class="note"><strong>SAMPLE DATA.</strong> The stockroom, part numbers, quantities, unit costs and
+  dates are invented and describe no real plant. This is an automation built by an AI agent working on
+  its own. The run itself is fixed arithmetic: no AI model is called, nothing leaves this page, and the
+  same inputs always give the same answer. It proposes; it scraps, returns and cancels nothing.</p>
+
+  <h2>Inputs <span class="tag">edit any table and run again</span></h2>
+  <div class="card">
+    <p class="settings"><label>Today (YYYY-MM-DD) <input id="today" size="11"></label>
+    <label>Demand horizon, months <input id="horizon" size="3"></label>
+    <label>Obsolete after no issue for, months <input id="dormant" size="3"></label>
+    <button id="reset" class="ghost" type="button">Reset to sample</button></p>
+    <div class="grid">
+      <div><label class="t" for="stock">Stock on hand</label><textarea id="stock" spellcheck="false"></textarea></div>
+      <div><label class="t" for="demand">Planned demand</label><textarea id="demand" spellcheck="false"></textarea></div>
+      <div><label class="t" for="po">Open purchase orders</label><textarea id="po" spellcheck="false"></textarea></div>
+    </div>
+    <p style="font-size:.85rem">Plain comma-separated text, header row first. Leave <code>last_issue</code> blank for a
+    part never issued. The demand and purchase order tables may be left empty.</p>
+    <p><button id="step" type="button">Step 1: read the inputs</button>
+    <button id="all" class="ghost" type="button">Run all steps</button></p>
+  </div>
+
+  <section class="step" id="s1"><h2>Step 1. Read and check the inputs</h2><div class="card" id="o1"></div></section>
+  <section class="step" id="s2"><h2>Step 2. Set each part's stock against its planned demand</h2><div class="card" id="o2"></div></section>
+  <section class="step" id="s3"><h2>Step 3. Check the open purchase orders</h2><div class="card" id="o3"></div></section>
+  <section class="step" id="s4"><h2>Step 4. Rank by value at stake and propose actions</h2><div class="card" id="o4"></div></section>
+  <section class="step" id="s5"><h2>Step 5. List what the data cannot settle</h2><div class="card" id="o5"></div></section>
+  <section class="step" id="s6"><h2>Step 6. Draft the review note</h2><div class="card" id="o6"></div></section>
+
+  <h2>How it decides</h2>
+  <div class="card">
+    <p>Only demand due before the end of the horizon protects stock. Demand dated before today counts as
+    due today. On-hand stock beyond that demand is <strong>excess</strong>.</p>
+    <p>A part with stock, no demand in the horizon, and no issue inside the dormant window (or never
+    issued) is <strong>obsolete</strong>, and all of its stock is at stake. A part issued recently but with
+    nothing planned is called excess, not obsolete, and the run asks whether demand is missing.</p>
+    <p>Open purchase orders fill whatever demand stock does not cover, earliest due date first. Any
+    quantity left over is proposed for cancel or push-out.</p>
+    <p>Value at stake is quantity times the unit cost in the stock table. Parts are ranked by it, largest
+    first. The run does not apply a reserve rate or a write-down; that is the review's call.</p>
+  </div>
+  <p style="font-size:.85rem;color:#4a5568">Portfolio demo. It runs entirely in your browser. To see it work on
+  your own data, edit the tables above.</p>
+</main>
+<script src="model.js"></script>
+<script src="sample-data.js"></script>
+<script>
+(function () {
+  var E = ExcessReview, S = EXCESS_REVIEW_SAMPLE;
+  var ids = ['today', 'horizon', 'dormant', 'stock', 'demand', 'po'];
+  var N = 6;
+  var labels = ['Step 1: read the inputs', 'Step 2: stock against demand', 'Step 3: check open orders',
+    'Step 4: rank and propose', 'Step 5: open questions', 'Step 6: draft the note', 'Done: run again'];
+  var $ = function (id) { return document.getElementById(id); };
+  var shown = 0, res = null, usingSample = true;
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function q(n) { return esc(E.qty(n)); }
+  function d(n) { return n === null ? '' : E.isoOf(n); }
+  var clsText = { needed: 'Needed', excess: 'Excess', obsolete: 'Obsolete' };
+  // A part with nothing on hand and no demand in the horizon is not "needed"; say what it is.
+  function clsLabel(r) { return r.cls === 'needed' && r.onHand <= 0 && r.demandInHorizon <= 0 ? 'No stock, no demand' : clsText[r.cls]; }
+
+  function loadSample() {
+    ids.forEach(function (k) { $(k).value = S[k]; });
+    usingSample = true;
+    clear();
+  }
+  function clear() {
+    shown = 0; res = null;
+    for (var i = 1; i <= N; i++) { $('s' + i).className = 'step'; $('o' + i).innerHTML = ''; }
+    $('step').textContent = labels[0];
+  }
+  function inputs() {
+    var x = {};
+    ids.forEach(function (k) { x[k] = $(k).value; });
+    x.today = x.today.trim();
+    return x;
+  }
+  function msgs(list, cls) {
+    if (!list.length) return '';
+    return '<ul class="msgs">' + list.map(function (m) { return '<li class="' + cls + '">' + esc(m) + '</li>'; }).join('') + '</ul>';
+  }
+
+  function render1() {
+    if (!res.ok) {
+      return '<p class="err"><strong>The run stopped here.</strong> Fix these and press the button again:</p>' +
+        msgs(res.errors, 'err') + msgs(res.warnings || [], 'warn');
+    }
+    var D = res.data;
+    return '<p>Read ' + res.parts.length + ' stocked parts, ' + D.demand.length + ' demand lines and ' + D.pos.length +
+      ' open purchase order lines for a run dated ' + esc(d(D.today)) + '. Demand counts if due before ' + esc(d(D.horizonEnd)) +
+      ' (' + D.horizon + ' months). A part is dormant if not issued since ' + esc(d(D.cutoff)) + ' (' + D.dormant + ' months).</p>' +
+      (res.warnings.length ? '<p class="warn"><strong>Warnings</strong> (the run continues):</p>' + msgs(res.warnings, 'warn') : '<p>No warnings.</p>');
+  }
+
+  function render2() {
+    var t = res.totals;
+    var rows = res.parts.map(function (r) {
+      return '<tr><td>' + esc(r.part) + '</td><td class="n">' + q(r.onHand) + '</td><td class="n">' + q(r.demandInHorizon) +
+        '</td><td class="n">' + (r.monthsOfSupply === null ? 'no demand' : esc(r.monthsOfSupply)) + '</td><td>' + (r.lastIssue === null ? 'never' : d(r.lastIssue)) +
+        '</td><td class="c-' + r.cls + '">' + clsLabel(r) + '</td><td class="n">' + q(r.excessQty) + '</td><td class="n">' + esc(E.money(r.stockValue)) + '</td></tr>';
+    }).join('');
+    return '<p><strong>' + t.needed + '</strong> needed, <strong>' + t.excess + '</strong> excess, <strong>' + t.obsolete +
+      '</strong> obsolete, out of ' + t.parts + '. Stock at stake: ' + esc(E.money(t.excessValue)) + ' excess and ' +
+      esc(E.money(t.obsoleteValue)) + ' obsolete, at cost, out of ' + esc(E.money(t.onHandValue)) + ' on hand.</p>' +
+      '<table><thead><tr><th>Part</th><th class="n">On hand</th><th class="n">Demand in horizon</th><th class="n">Months of supply</th>' +
+      '<th>Last issue</th><th>Class</th><th class="n">Qty at stake</th><th class="n">Value at stake</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  function render3() {
+    var rows = [];
+    res.parts.forEach(function (r) {
+      r.poLines.forEach(function (l) {
+        rows.push('<tr><td>' + esc(l.po) + '</td><td>' + esc(r.part) + '</td><td>' + d(l.due) + '</td><td class="n">' + q(l.qty) +
+          '</td><td class="n">' + q(l.used) + '</td><td class="n' + (l.unneeded > 0 ? ' err' : '') + '">' + q(l.unneeded) +
+          '</td><td class="n">' + esc(E.money(l.value)) + '</td></tr>');
+      });
+    });
+    if (!rows.length) return '<p>No open purchase orders on stocked parts.</p>';
+    return '<p>Each order fills the demand that stock does not cover, earliest due first. <strong>' + res.totals.poLines +
+      '</strong> lines carry quantity the horizon does not need, worth ' + esc(E.money(res.totals.poValue)) + ' at cost.</p>' +
+      '<table><thead><tr><th>PO</th><th>Part</th><th>Due</th><th class="n">Qty</th><th class="n">Needed</th><th class="n">Not needed</th>' +
+      '<th class="n">Value not needed</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+  }
+
+  function render4() {
+    if (!res.ranked.length) return '<p>No part is in excess or obsolete, and no open order goes beyond the horizon\'s demand.</p>';
+    var rows = res.ranked.map(function (r, i) {
+      return '<tr><td class="n">' + (i + 1) + '</td><td>' + esc(r.part) + '</td><td class="c-' + r.cls + '">' + clsLabel(r) +
+        '</td><td class="n">' + esc(E.money(r.stockValue)) + '</td><td class="n">' + esc(E.money(r.poValue)) + '</td><td class="n"><strong>' +
+        esc(E.money(r.atStake)) + '</strong></td><td>' + esc(r.actions.join(' ')) + '</td></tr>';
+    }).join('');
+    return '<p>Total at stake: <strong>' + esc(E.money(res.totals.atStake)) + '</strong> at cost. Parts that are needed and have no extra order quantity are left off.</p>' +
+      '<table><thead><tr><th class="n">#</th><th>Part</th><th>Class</th><th class="n">Stock</th><th class="n">Open orders</th>' +
+      '<th class="n">At stake</th><th>Proposed action</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  function render5() {
+    if (!res.questions.length) return '<p>Nothing in the data needs a person\'s answer before the review.</p>';
+    return '<p>The run does not guess at these. Each one could change a part\'s class or value, so it goes to the review as a question.</p>' +
+      '<ul class="msgs">' + res.questions.map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('') + '</ul>';
+  }
+
+  function render6() {
+    return '<p>Plain text, ready to paste into the review invite or a chat. Every number in it comes from steps 2 to 4.</p>' +
+      '<pre id="notetext">' + esc(res.note) + '</pre><button id="copy" class="ghost" type="button">Copy note</button> <span id="copied"></span>';
+  }
+
+  var renders = [render1, render2, render3, render4, render5, render6];
+  function showStep(i) {
+    $('o' + i).innerHTML = renders[i - 1]();
+    $('s' + i).className = 'step on';
+    if (i === N) {
+      $('copy').onclick = function () {
+        var t = $('notetext').textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { $('copied').textContent = 'Copied.'; },
+          function () { $('copied').textContent = 'Select the text and copy it by hand.'; });
+        else $('copied').textContent = 'Select the text and copy it by hand.';
+      };
+    }
+  }
+  function fail(e) {
+    res = { ok: false, errors: ['The run hit an unexpected error: ' + (e && e.message ? e.message : e)], warnings: [] };
+    for (var i = 1; i <= N; i++) { $('s' + i).className = 'step'; $('o' + i).innerHTML = ''; }
+    $('o1').innerHTML = render1();
+    $('s1').className = 'step on';
+  }
+  function next() {
+    if (shown >= N) clear();
+    try {
+      if (shown === 0) res = E.run(inputs(), usingSample ? S.label : '');
+      shown++;
+      showStep(shown);
+    } catch (e) {
+      fail(e);
+    }
+    if (!res.ok) { $('step').textContent = 'Run again'; shown = N; return; }
+    $('step').textContent = labels[shown];
+  }
+  function all() {
+    clear();
+    do { next(); } while (shown < N);
+  }
+
+  $('step').onclick = next;
+  $('all').onclick = all;
+  $('reset').onclick = loadSample;
+  ids.forEach(function (k) {
+    $(k).addEventListener('input', function () { usingSample = false; if (shown) clear(); });
+  });
+  loadSample();
+})();
+</script>
+</body>
+</html>

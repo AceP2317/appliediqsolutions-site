@@ -1,0 +1,131 @@
+---
+/** A whole audit report on an invented shop, so a buyer sees what they would hold (D155). Words from
+ *  src/data/audits.js; every figure is worked out in src/data/sample-audit.js and none is typed. */
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Section from '../../components/Section.astro';
+import SampleSheet from '../../components/audit/SampleSheet.astro';
+import { sample, businessPage } from '../../data/audits.js';
+import { STAGES, LINES, RATES, PEOPLE, fillMarks, lineMarks, usd } from '../../data/sample-audit.js';
+import { crumbs } from '../../data/audit-schema.js';
+import { ArrowUpRight } from '@lucide/astro';
+
+const origin = new URL(Astro.site!).origin;
+const fixes = LINES.filter((l) => !l.avoided);
+const top = STAGES[0].count;
+const h2 = 'font-display text-2xl font-semibold tracking-[-0.03em] text-ink sm:text-3xl';
+const th = 'py-2 pr-4 text-left text-xs font-medium text-ink-muted';
+const body = 'mt-4 max-w-2xl leading-relaxed text-ink-muted';
+---
+<MarketingLayout
+  title={sample.title}
+  description={sample.description}
+  image="/og/audit-sample.png"
+  schema={[crumbs(origin, [[businessPage.title, '/audit/'], [sample.title, '/audit/sample/']])]}
+>
+  <Section width="feature" density="tight">
+    <div class="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1fr_1.05fr]">
+      <div>
+        <p class="inline-block border border-accent-deep px-3 py-1 text-sm font-semibold text-accent-deep" data-sample-label>{sample.tag}</p>
+        <h1 class="statement mt-5">{sample.shop}</h1>
+        <p class="mt-3 text-lg text-ink">{sample.size}</p>
+        <p class={body}>{sample.note}</p>
+        <h2 class={`${h2} mt-10`}>{sample.short.title}</h2>
+        <p class={body}>{fillMarks(sample.short.body)}</p>
+      </div>
+      <SampleSheet full link={false} />
+    </div>
+  </Section>
+
+  <Section id="stages" tone="surface">
+    <h2 class={h2}>{sample.stages.title}</h2>
+    <p class={body}>{sample.stages.lede}</p>
+    <table class="mt-7 w-full border-collapse">
+      <thead><tr class="border-b-2 border-ink">{sample.stages.head.map((h, i) => <th scope="col" class:list={[th, i > 0 && 'text-right']}>{h}</th>)}</tr></thead>
+      <tbody>
+        {STAGES.map((s, i) => (
+          <tr class="border-b border-line">
+            <th scope="row" class="w-1/2 py-3 pr-4 text-left font-normal text-ink">
+              {s.name}
+              <span class="mt-2 block h-2 bg-accent-2" style={`width:${((s.count / top) * 100).toFixed(1)}%`} aria-hidden="true"></span>
+            </th>
+            <td class="py-3 pr-4 text-right align-top font-display text-xl font-semibold tabular-nums text-ink">{s.count}</td>
+            <td class="py-3 pr-4 text-right align-top tabular-nums text-ink-muted">{i ? STAGES[i - 1].count - s.count : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class={body}>{fillMarks(sample.stages.body)}</p>
+  </Section>
+
+  <Section id="accounts" width="popout">
+    <h2 class={h2}>{sample.accounts.title}</h2>
+    <dl class="mt-7 border-t-2 border-ink">
+      {sample.accounts.rows.map(([k, owner, team]) => (
+        <div class="grid gap-x-8 gap-y-3 border-b border-line py-5 sm:grid-cols-[8rem_1fr_1fr]">
+          <dt class="font-display text-lg font-semibold text-ink">{k}</dt>
+          <dd class="leading-relaxed text-ink"><span class="block text-xs text-ink-muted">{sample.accounts.head[1]}</span>“{owner}”</dd>
+          <dd class="leading-relaxed text-ink"><span class="block text-xs text-ink-muted">{sample.accounts.head[2]}</span>“{team}”</dd>
+        </div>
+      ))}
+    </dl>
+  </Section>
+
+  <Section id="fixes" tone="deep">
+    <h2 class={h2}>{sample.fixes.title}</h2>
+    <ol class="mt-7 divide-y divide-line-2 border-y border-line-2">
+      {fixes.map((l, i) => {
+        const w = sample.items[l.key];
+        return (
+          <li class="grid gap-x-10 gap-y-3 py-7 lg:grid-cols-[1.6fr_1fr]" data-fix={l.key}>
+            <div>
+              <h3 class="font-display text-xl font-semibold text-ink">{i + 1}. {w.name}</h3>
+              <p class="mt-1 text-sm text-ink-muted">{w.kind}</p>
+              <p class="mt-3 leading-relaxed text-ink-muted"><strong class="font-semibold text-ink">{sample.fixes.today}.</strong> {w.today}</p>
+              <p class="mt-2 leading-relaxed text-ink-muted"><strong class="font-semibold text-ink">{sample.fixes.fix}.</strong> {w.fix}</p>
+            </div>
+            <div class="self-start border-t-2 border-ink pt-3">
+              <p class="font-display text-2xl font-semibold tabular-nums text-ink">{usd(l.dollars)}</p>
+              <p class="mt-2 text-sm leading-relaxed text-ink-muted">{fillMarks(sample.fixes.sum, lineMarks(l))}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+    <h2 class={`${h2} mt-12`}>{sample.leave.title}</h2>
+    <p class={body}>{fillMarks(sample.leave.body)}</p>
+  </Section>
+
+  <Section id="plan" width="popout">
+    <h2 class={h2}>{sample.plan.title}</h2>
+    <dl class="mt-7 border-t-2 border-ink">
+      {sample.plan.rows.map(([when, what]) => (
+        <div class="grid gap-x-8 gap-y-1 border-b border-line py-4 sm:grid-cols-[9rem_1fr]">
+          <dt class="font-semibold text-ink">{when}</dt>
+          <dd class="leading-relaxed text-ink-muted">{what}</dd>
+        </div>
+      ))}
+    </dl>
+  </Section>
+
+  <Section id="working" tone="surface">
+    <div class="grid gap-x-14 gap-y-8 lg:grid-cols-[1.4fr_1fr]">
+      <div>
+        <h2 class={h2}>{sample.working.title}</h2>
+        <p class={body}>{sample.working.body}</p>
+        <p class="mt-9 font-display text-xl font-semibold text-ink">{sample.end.title}</p>
+        <a class="btn btn-primary mt-4" href={sample.end.href}>{sample.end.cta} <ArrowUpRight class="size-4" /></a>
+      </div>
+      <table class="w-full self-start border-collapse">
+        <thead><tr class="border-b-2 border-ink">{sample.working.head.map((h, i) => <th scope="col" class:list={[th, i > 0 && 'text-right']}>{h}</th>)}</tr></thead>
+        <tbody>
+          {Object.entries(RATES).map(([k, rate]) => (
+            <tr class="border-b border-line">
+              <th scope="row" class="py-2.5 pr-4 text-left font-normal text-ink">{PEOPLE[k]}</th>
+              <td class="py-2.5 pr-4 text-right tabular-nums text-ink">{usd(rate)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Section>
+</MarketingLayout>

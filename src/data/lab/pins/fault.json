@@ -1,0 +1,136 @@
+{
+  "kind": "planning-lab pin",
+  "set": "fault",
+  "pinned": "2026-12-01",
+  "questions": [
+    {
+      "task": "fault-unit-small-public-1",
+      "qhash": "76bbd5913c1b"
+    },
+    {
+      "task": "clean-unit-small-public-1",
+      "qhash": "2f5748cee573"
+    },
+    {
+      "task": "fault-loop-small-public-1",
+      "qhash": "9ac02b227f5b"
+    },
+    {
+      "task": "clean-loop-small-public-1",
+      "qhash": "387af89aa054"
+    },
+    {
+      "task": "fault-missing-small-public-1",
+      "qhash": "044700f3e1a0"
+    },
+    {
+      "task": "clean-missing-small-public-1",
+      "qhash": "bb68d21daad6"
+    },
+    {
+      "task": "fault-kind-small-public-1",
+      "qhash": "cc5d45fd0b14"
+    },
+    {
+      "task": "clean-kind-small-public-1",
+      "qhash": "fa73da1182cc"
+    },
+    {
+      "task": "fault-unit-medium-public-1",
+      "qhash": "81b32fb1e22d"
+    },
+    {
+      "task": "clean-unit-medium-public-1",
+      "qhash": "ea6efe8b9d98"
+    },
+    {
+      "task": "fault-loop-medium-public-1",
+      "qhash": "e97c71d723c1"
+    },
+    {
+      "task": "clean-loop-medium-public-1",
+      "qhash": "8a4e3e911999"
+    },
+    {
+      "task": "fault-missing-medium-public-1",
+      "qhash": "4a157fdd44d1"
+    },
+    {
+      "task": "clean-missing-medium-public-1",
+      "qhash": "8cb14687fef1"
+    },
+    {
+      "task": "fault-kind-medium-public-1",
+      "qhash": "9535b1992eff"
+    },
+    {
+      "task": "clean-kind-medium-public-1",
+      "qhash": "a8812c725ba9"
+    },
+    {
+      "task": "fault-unit-small-public-2",
+      "qhash": "6a276cc0e362"
+    },
+    {
+      "task": "clean-unit-small-public-2",
+      "qhash": "a96b8a0c5402"
+    },
+    {
+      "task": "fault-loop-small-public-2",
+      "qhash": "d4c8e95bb303"
+    },
+    {
+      "task": "clean-loop-small-public-2",
+      "qhash": "442d360832e9"
+    },
+    {
+      "task": "fault-missing-small-public-2",
+      "qhash": "bc4a06dfb8cd"
+    },
+    {
+      "task": "clean-missing-small-public-2",
+      "qhash": "3ddaaa5c683e"
+    },
+    {
+      "task": "fault-kind-small-public-2",
+      "qhash": "586a7e1b88fc"
+    },
+    {
+      "task": "clean-kind-small-public-2",
+      "qhash": "47d10aabed9a"
+    },
+    {
+      "task": "fault-unit-medium-public-2",
+      "qhash": "0b41f389e970"
+    },
+    {
+      "task": "clean-unit-medium-public-2",
+      "qhash": "74456c6c3db8"
+    },
+    {
+      "task": "fault-loop-medium-public-2",
+      "qhash": "107e8f4c3afc"
+    },
+    {
+      "task": "clean-loop-medium-public-2",
+      "qhash": "ff4b1aab033d"
+    },
+    {
+      "task": "fault-missing-medium-public-2",
+      "qhash": "c2c8ac6601fe"
+    },
+    {
+      "task": "clean-missing-medium-public-2",
+      "qhash": "735f3a67987a"
+    },
+    {
+      "task": "fault-kind-medium-public-2",
+      "qhash": "634bdcdb46b6"
+    },
+    {
+      "task": "clean-kind-medium-public-2",
+      "qhash": "6d389ee0fc9a"
+    }
+  ],
+  "moves": []
+}

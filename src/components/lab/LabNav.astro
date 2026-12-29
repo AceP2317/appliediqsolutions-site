@@ -1,0 +1,24 @@
+---
+/**
+ * The lab's own menu, on every page under /lab/: each reading page, then the published results. The names are
+ * signed in src/data/offer.js (labIndex.nav), in this order, and this file adds no word of its own.
+ * src/data/site-map.js leaves these pages out of the site's menu because every one of them carries this.
+ */
+import { PAGES } from '../../data/lab/reading-copy.js';
+import { labIndex } from '../../data/offer.js';
+import { readingPath } from '../../lib/lab/reading-render.js';
+import { RESULTS_PATH } from '../../lib/lab/results-render.js';
+
+interface Props {
+  current: keyof typeof PAGES | 'results';
+}
+const { current } = Astro.props;
+const items = [...Object.keys(PAGES).map((k) => ({ k, href: readingPath(k) })), { k: 'results', href: RESULTS_PATH }];
+if (labIndex.nav.length !== items.length) throw new Error(`the lab's menu names ${labIndex.nav.length} pages, and the lab has ${items.length}`);
+const nav = items.map((it, i) => ({ ...it, label: labIndex.nav[i] }));
+---
+<nav class="mb-8 flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="The lab's pages">
+  {nav.map((n) => (n.k === current
+    ? <span class="font-semibold text-ink" aria-current="page">{n.label}</span>
+    : <a class="text-cyan-deep underline decoration-1 underline-offset-4" href={n.href}>{n.label}</a>))}
+</nav>

@@ -1,0 +1,74 @@
+---
+/**
+ * THE HOME PAGE, IN HIS PICK OF 2026-12-25 (D155): his career first, then what an audit is, both business audits at
+ * their prices, the AI audit, the lab's scores, and how an audit runs. Neighbor bands differ in ground and column.
+ *
+ *   Career          canvas · feature · tight
+ *   The claim       canvas · feature · tall, beside the sample report
+ *   Business audits surface · content
+ *   The AI audit    canvas · content
+ *   The lab         deep · popout
+ *   How it runs     canvas · feature · tight
+ *
+ * The audits' words are in src/data/audits.js and the lab's in src/data/offer.js; both are ticked. No price or count
+ * is typed here.
+ */
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import Section from '../components/Section.astro';
+import Head from '../components/audit/Head.astro';
+import SampleSheet from '../components/audit/SampleSheet.astro';
+import Rungs from '../components/audit/Rungs.astro';
+import AiOffer from '../components/audit/AiOffer.astro';
+import How from '../components/audit/How.astro';
+import TermsHost from '../components/lab/TermsHost.astro';
+import ResultsPreview from '../components/lab/ResultsPreview.astro';
+import { home } from '../data/offer.js';
+import { claim, career, business, chrome } from '../data/audits.js';
+import { homeSchema } from '../data/demos';
+import { TERMS } from '../data/lab/reading-copy.js';
+import { inline, fill, termIndex } from '../lib/lab/reading-render.js';
+import { tradesLine, tradeCountWord } from '../lib/trades.js';
+
+const origin = new URL(Astro.site!).origin;
+const idx = termIndex(TERMS);
+---
+<MarketingLayout title={home.title} description={chrome.homeDescription} schema={homeSchema(origin)}>
+  <Section id="career" width="feature" density="tight" class="border-b border-line">
+    <p class="mono-label">{career.label}</p>
+    <h1 class="statement mt-3 max-w-3xl">{home.claim}</h1>
+    <p class="mt-5 max-w-3xl font-display text-lg leading-snug text-ink sm:text-xl">{tradesLine()}</p>
+    <p class="mt-4 max-w-2xl leading-relaxed text-ink-muted">{fill(career.operatorLine, { tradeCount: tradeCountWord({ capital: true }) })}</p>
+  </Section>
+
+  <Section id="audits" width="feature" density="tall">
+    <div class="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[1fr_1.05fr]">
+      <div>
+        <p class="mono-label">{claim.eyebrow}</p>
+        <h2 class="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-ink text-balance sm:text-5xl">
+          {claim.before}<span class="text-accent-2">{claim.accent}</span>{claim.after}
+        </h2>
+        <p class="mt-5 max-w-xl leading-relaxed text-ink-muted">{claim.body}</p>
+      </div>
+      <SampleSheet />
+    </div>
+  </Section>
+
+  <Section id="business" tone="surface">
+    <Head eyebrow={business.eyebrow} title={business.title} body={business.lede} />
+    <Rungs look="columns" />
+  </Section>
+
+  <Section id="ai"><AiOffer door /></Section>
+
+  <Section id="lab" tone="deep" width="popout">
+    <TermsHost>
+      <p class="mono-label">{home.lab.eyebrow}</p>
+      <h2 class="mt-3 max-w-3xl font-display text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl">{home.lab.title}</h2>
+      <p class="mt-4 max-w-2xl leading-relaxed text-ink-muted" set:html={inline(home.lab.body, {}, idx, TERMS)} />
+    </TermsHost>
+    <div class="mt-7"><ResultsPreview /></div>
+    <a class="link-sweep mt-6 inline-block text-sm font-medium" href={home.lab.cta.href}>{home.lab.cta.label} →</a>
+  </Section>
+
+  <Section id="how" density="tight" width="feature"><How look="row" /></Section>
+</MarketingLayout>

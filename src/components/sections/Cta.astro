@@ -1,0 +1,17 @@
+---
+import Button from '../Button.astro';
+import { bioClose, chrome, smallAudit, hrefOf } from '../../data/audits.js';
+
+const email = 'contact@appliediqsolutions.com';
+---
+<section class="section relative scroll-mt-20 overflow-hidden border-t border-line">
+  <div class="bg-grid bg-grid-fade pointer-events-none absolute inset-0 -z-10 opacity-30"></div>
+  <div class="relative mx-auto max-w-3xl px-6 text-center">
+    <h2 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl md:text-5xl">{bioClose.title}</h2>
+    <p class="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-ink-muted">{bioClose.body}</p>
+    <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+      <Button href={hrefOf(smallAudit)} variant="primary">{chrome.bookLabel}</Button>
+      <Button href={`mailto:${email}`} variant="secondary" arrow="none">{email}</Button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,32 @@
+---
+/**
+ * /lab/results/: every model the lab has published, with every question, reply and score (D145, D150).
+ *
+ * The rows come only from src/data/lab/published/, which scripts/lab/promote.mjs writes, read back through the
+ * published reader. The page refuses to build on any problem that reader reports, on a model with no name to show,
+ * or on no record at all, because a page that dropped a reply would change a published score without saying so.
+ * The harder questions' band reads src/data/lab/published/chain/ the same way, and is drawn only once a model has
+ * a record there (D151).
+ * scripts/lib/signed-statements.mjs reads the built page and refuses it without each signed statement.
+ */
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Section from '../../components/Section.astro';
+import LabNav from '../../components/lab/LabNav.astro';
+import { results, resultsLabels } from '../../data/offer.js';
+import { TERMS } from '../../data/lab/reading-copy.js';
+import { publishedView as view, harderViews } from '../../components/lab/published-view';
+import { resultsHtml, harderHtml, RESULTS_PATH, RESULTS_CSS } from '../../lib/lab/results-render.js';
+import { DOC_CSS, TERMS_SCRIPT, fill } from '../../lib/lab/reading-render.js';
+
+if (Astro.url.pathname !== RESULTS_PATH) throw new Error(`the results page is built at ${Astro.url.pathname}, where the lab's menu links ${RESULTS_PATH}`);
+const band = harderHtml(harderViews, { copy: results.harder, labels: resultsLabels, terms: TERMS, paidTag: results.paidTag });
+const body = resultsHtml(view, { copy: results, labels: resultsLabels, terms: TERMS, band });
+---
+<MarketingLayout title={fill(results.title, view.figs)} description={fill(results.description, view.figs)} image="/og/results.png">
+  <Section width="content">
+    <Fragment set:html={`<style>${DOC_CSS}${RESULTS_CSS}</style>`} />
+    <LabNav current="results" />
+    <div class="doc lab-doc" id="doc" set:html={body} />
+    <script is:inline set:html={TERMS_SCRIPT}></script>
+  </Section>
+</MarketingLayout>
